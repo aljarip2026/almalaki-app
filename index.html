@@ -44,8 +44,8 @@ button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:poin
 table{width:100%;border-collapse:collapse;background:#fff;color:#111;border-radius:12px;overflow:hidden;font-size:13px}
 th{background:#0f172a;color:#f5d67a;padding:10px} td{padding:9px;border-bottom:1px solid #eee;text-align:center}
 .total td{background:#fef3c7;font-weight:900}
-.tabs{display:flex;gap:8px;position:fixed;bottom:0;left:0;right:0;background:#0f172a;padding:10px;border-top:2px solid var(--gold);z-index:10}
-.tabs button{flex:1;background:#1e293b;color:#fff}.tabs button.active{background:var(--gold);color:#111}
+.tabs{display:flex;gap:4px;position:fixed;bottom:0;left:0;right:0;background:#0f172a;padding:6px 4px;border-top:2px solid var(--gold);z-index:10;overflow-x:auto}
+.tabs button{flex:1;background:#1e293b;color:#fff;font-size:11px;padding:9px 2px;white-space:nowrap;min-width:0;line-height:1.2}.tabs button.active{background:var(--gold);color:#111}
 .page{display:none}.page.active{display:block}
 .item{background:#0f172a;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
@@ -58,15 +58,15 @@ canvas{width:100%;background:#0f172a;border-radius:12px}
 .dots{display:grid;grid-template-columns:repeat(3,70px);gap:16px;margin:20px}
 .dot{width:70px;height:70px;border-radius:50%;background:#1e293b;border:2px solid var(--gold);cursor:pointer}.dot.on{background:var(--gold)}
 @media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.bal-box{grid-column:span 2}}
-@media print{body{background:#fff;color:#000}.tabs,.no-print,.modal,.lock{display:none!important}.card{border:1px solid #000;color:#000;background:#fff}}
+@media print{ body.printing .wrap, body.printing header, body.printing .tabs, body.printing .modal, body.printing .lock{display:none!important} #printArea{display:block!important} body{background:#fff;color:#000}.tabs,.no-print,.modal,.lock{display:none!important}.card{border:1px solid #000;color:#000;background:#fff}}
 </style>
 </head>
 <body>
-<div id="lockScreen" class="lock"><h2 style="color:#f5d67a">🔒 الملكي - قفل النمط</h2><p id="lockMsg">ارسم النمط لفتح التطبيق</p><div class="dots" id="dots"></div><button class="btn-dark" onclick="resetLock()" style="width:200px">مسح / إلغاء القفل</button></div>
+<div id="lockScreen" class="lock"><h2 style="color:#f5d67a">🔒 الملكي - قفل النمط</h2><p id="lockMsg">ارسم النمط لفتح التطبيق</p><canvas id="patternCanvas" width="300" height="300" style="background:#000;border-radius:16px;touch-action:none;max-width:90vw"></canvas><p style="font-size:13px;opacity:.8">اسحب بإصبعك وارسم النمط بشكل متصل مثل قفل الهاتف</p><button class="btn-dark" onclick="resetLock()" style="width:200px">مسح / إلغاء القفل</button></div>
 
-<header><h1>👑 الملكي - النسخة النهائية</h1><p>دفتر الإيرادات والمصروفات - كشف حساب + تقارير + تنبيهات</p></header>
+<header><h1>👑 حساباتي</h1><p>دفتر الإيرادات والمصروفات - كشف حساب تفصيلي</p></header>
 
-<div id="offlineBar" style="background:#14532d;text-align:center;padding:8px;font-size:13px">✅ يعمل بدون إنترنت - كل بياناتك محفوظة في جوالك</div>
+<div id="offlineBar" style="display:none" data-x=" style="background:#14532d;text-align:center;padding:8px;font-size:13px"></div>
 <script>
 // PWA offline: register inline service worker from blob so app works offline after first open
 try{
@@ -76,8 +76,8 @@ try{
     navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(function(){});
   }
 }catch(e){}
-window.addEventListener('online',()=>{document.getElementById('offlineBar').textContent='✅ متصل بالإنترنت - يعمل بدون نت أيضا';});
-window.addEventListener('offline',()=>{document.getElementById('offlineBar').textContent='✅ وضع بدون إنترنت - كل شي شغال من جوالك';document.getElementById('offlineBar').style.background='#7c2d12';});
+window.addEventListener('online',()=>{document.getElementById('offlineBar').textContent='';});
+window.addEventListener('offline',()=>{document.getElementById('offlineBar').textContent='';document.getElementById('offlineBar').style.background='#7c2d12';});
 
 function exportAllFinal(){
   exportBackupV2();
@@ -104,7 +104,7 @@ function restoreAuto(){try{var d=JSON.parse(localStorage.getItem('almalaki_auto_
 <div class="box">إجمالي القبض<b class="in" id="tIn">0</b></div>
 <div class="box">إجمالي الصرف<b class="out" id="tOut">0</b></div>
 </div><br><div class="row"><button class="btn-green" onclick="showPage('add','قبض')">+ قبض</button><button class="btn-red" onclick="showPage('add','صرف')">- صرف</button></div>
-<br><div class="row"><button class="btn-dark" onclick="exportBackupV2()">💾 نسخة احتياطية</button><button class="btn-dark" onclick="showPage('report')">📋 كشف حساب</button><br><button class="btn-dark" onclick="restoreAuto()" style="width:100%">♻️ استعادة آخر نسخة تلقائية (بدون ملف)</button></div></div>
+<br><div class="row"><button class="btn-dark" onclick="exportBackupV2()">💾 نسخة احتياطية</button><button class="btn-dark" onclick="showPage('report')">📋<br>كشف حساب</button><br><button class="btn-dark" onclick="restoreAuto()" style="width:100%">♻️ استعادة آخر نسخة تلقائية (بدون ملف)</button></div></div>
 
 <div class="card"><h3>📊 تقرير شهري - رسم بياني</h3><canvas id="chart" height="160"></canvas><div id="chartLegend" style="font-size:12px;opacity:.8;margin-top:8px"></div>
 <label>اختر السنة</label><select id="chartYear" onchange="render()"></select></div>
@@ -125,7 +125,7 @@ function restoreAuto(){try{var d=JSON.parse(localStorage.getItem('almalaki_auto_
 <br><br><button class="btn-gold" onclick="saveTx()">💾 حفظ العملية</button></div></div>
 
 <div id="p-report" class="page">
-<div class="card"><h3>📋 كشف حساب تفصيلي</h3>
+<div class="card"><h3>📋<br>كشف حساب تفصيلي</h3>
 <label>فلتر التاريخ</label><select id="rPeriod" onchange="toggleCustom()"><option value="day">اليوم</option><option value="month">هذا الشهر</option><option value="year">هذه السنة</option><option value="all">الكل</option><option value="custom">من تاريخ إلى تاريخ</option></select>
 <div id="customDates" style="display:none"><label>من</label><input id="rFrom" type="date"><label>إلى</label><input id="rTo" type="date"></div>
 <label>فلتر العملة</label><select id="rCur"><option value="ALL">كل العملات</option><option>YER</option><option>SAR</option><option>USD</option><option>AED</option><option>EUR</option></select>
@@ -156,11 +156,11 @@ function restoreAuto(){try{var d=JSON.parse(localStorage.getItem('almalaki_auto_
 <div class="row"><button class="btn-gold" onclick="exportAllFinal()">📦 تحميل كل شي (نسخة + CSV + كشف PDF)</button></div>
 <br><button class="btn-blue" onclick="printReport()" style="width:100%">🖨 طباعة الكشف / حفظ PDF مباشرة</button>
 <br><br><button class="btn-dark" onclick="shareApp()" style="width:100%">📤 مشاركة التطبيق</button>
-<p style="font-size:12px;opacity:.7">زر PDF يفتح صفحة طباعة نظيفة - اختر Save as PDF ثم مجلد Almalaki. يعمل بدون نت.</p></div>
+<p style="font-size:12px;opacity:.7">زر PDF يفتح صفحة طباعة نظيفة - اختر Save as PDF ثم مجلد Almalaki. .</p></div>
 </div></div>
 </div>
 
-<div class="tabs"><button class="active" onclick="showPage('home')">🏠 الرئيسية</button><button onclick="showPage('add')">➕ إضافة</button><button onclick="showPage('report')">📋 كشف</button><button onclick="showPage('accounts')">🏦 حسابات</button><button onclick="showPage('settings')">⚙️ إعدادات</button></div>
+<div class="tabs"><button class="active" onclick="showPage('home')">🏠<br>الرئيسية</button><button onclick="showPage('add')">➕<br>إضافة</button><button onclick="showPage('report')">📋<br>كشف</button><button onclick="showPage('accounts')">🏦<br>حسابات</button><button onclick="showPage('settings')">⚙️<br>إعدادات</button></div>
 
 <div id="editModal" class="modal"><div><h3>✏️ تعديل العملية</h3>
 <input type="hidden" id="eId">
@@ -219,16 +219,101 @@ function delAcc(i){accs.splice(i,1);save();}
 function toggleCustom(){document.getElementById('customDates').style.display=document.getElementById('rPeriod').value==='custom'?'block':'none';}
 function getReportList(){let p=document.getElementById('rPeriod').value,cur=document.getElementById('rCur').value,acc=document.getElementById('rAcc').value,q=(document.getElementById('rSearch').value||'').toLowerCase();let now=new Date(),from=null,to=null;if(p==='day'){from=now.toISOString().slice(0,10);to=from}if(p==='month'){from=now.toISOString().slice(0,7)}if(p==='year'){from=String(now.getFullYear())}if(p==='custom'){from=document.getElementById('rFrom').value;to=document.getElementById('rTo').value;}return txs.filter(t=>{if(p==='day'&&t.date!==from)return false;if(p==='month'&&!t.date.startsWith(from))return false;if(p==='year'&&!t.date.startsWith(from))return false;if(p==='custom'&&((from&&t.date<from)||(to&&t.date>to)))return false;if(cur!=='ALL'&&t.cur!==cur)return false;if(acc!=='ALL'&&t.acc!==acc)return false;if(q&&!t.desc.toLowerCase().includes(q))return false;return true;}).sort((a,b)=>a.date.localeCompare(b.date));}
 function showReport(){let list=getReportList();let cur=document.getElementById('rCur').value;let bal=0,tIn=0,tOut=0,rows='';list.forEach(t=>{let inn=t.type==='قبض'?+t.amount:0,out=t.type==='صرف'?+t.amount:0;bal+=inn-out;tIn+=inn;tOut+=out;rows+=`<tr><td>${t.date}</td><td>${t.desc} - ${t.acc}</td><td>${inn?inn.toLocaleString():'-'}</td><td>${out?out.toLocaleString():'-'}</td><td>${bal.toLocaleString()}</td></tr>`});document.getElementById('reportBox').style.display='block';document.getElementById('reportTable').innerHTML=`<h3 style="color:#111;text-align:center">كشف حساب - الملكي<br><small>${cur==='ALL'?'كل العملات':cur}</small></h3><table><tr><th>التاريخ</th><th>البيان</th><th>المدين</th><th>الدائن</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=5>لا توجد بيانات</td></tr>'}<tr class="total"><td colspan=2>الإجمالي</td><td>${tIn.toLocaleString()}</td><td>${tOut.toLocaleString()}</td><td>${bal.toLocaleString()}</td></tr></table>`;}
-function printReport(){showReport();let table=document.getElementById('reportTable').innerHTML;let w=window.open('','_blank');w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب - الملكي</title><style>body{font-family:Tahoma;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center}th{background:#0f172a;color:#f5d67a}h2{text-align:center}button{padding:12px 20px;margin:10px;font-size:16px}</style></head><body><h2>👑 كشف حساب - دفتر الملكي</h2><p style="text-align:center">'+new Date().toLocaleDateString('ar')+'</p>'+table+'<br><div style="text-align:center"><button onclick="window.print()">🖨 طباعة / حفظ PDF</button><button onclick="window.close()">إغلاق</button></div><p style="text-align:center;font-size:12px">للحفظ PDF: اضغط طباعة ثم اختر Save as PDF ثم اختر مجلد Almalaki</p></body></html>');w.document.close();setTimeout(()=>{try{w.print();}catch(e){}},500);}
+function printReport(){
+  showReport();
+  var table=document.getElementById('reportTable').innerHTML;
+  var htmlDoc='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب - حساباتي</title><style>body{font-family:Tahoma;padding:16px;color:#000;background:#fff}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center;font-size:13px}th{background:#0f172a;color:#f5d67a}h2{text-align:center}</style></head><body><h2>👑 حساباتي - كشف حساب</h2><p style="text-align:center">'+new Date().toLocaleDateString('ar')+'</p>'+table+'<p style="text-align:center;font-size:12px">حساباتي - دفتر الإيرادات والمصروفات</p></body></html>';
+  // Method 1: hidden iframe - works inside Median / WebView, opens Android print dialog
+  try{
+    var old=document.getElementById('printFrame'); if(old) old.remove();
+    var ifr=document.createElement('iframe'); ifr.id='printFrame'; ifr.style.cssText='position:fixed;right:0;top:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(ifr);
+    var doc=ifr.contentWindow.document; doc.open(); doc.write(htmlDoc); doc.close();
+    setTimeout(function(){
+      try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }
+      catch(e){
+        // Method 2 fallback: show print area in same page and call window.print
+        showPrintArea(htmlDoc);
+      }
+      // If print dialog did not appear in 2s, also offer fallback button
+      setTimeout(function(){ showPrintArea(htmlDoc); }, 2500);
+    }, 600);
+  }catch(e){ showPrintArea(htmlDoc); }
+}
+function showPrintArea(htmlDoc){
+  var el=document.getElementById('printArea');
+  if(!el){ el=document.createElement('div'); el.id='printArea'; document.body.appendChild(el); }
+  // extract body content
+  var bodyPart=htmlDoc.split('<body>')[1].split('</body>')[0];
+  el.innerHTML=bodyPart + '<br><div style="text-align:center" class="no-print"><button onclick="window.print()" style="padding:14px 22px;font-size:16px;background:#d4af37;border:0;border-radius:12px;font-weight:800">🖨 اضغط هنا لفتح صفحة الطابعة</button><br><br><button onclick="document.getElementById(\'printArea\').style.display=\'none\';document.body.classList.remove(\'printing\')" style="padding:10px 18px">إغلاق صفحة الطباعة</button></div>';
+  el.style.cssText='position:fixed;inset:0;background:#fff;color:#000;z-index:999;overflow:auto;padding:16px;display:block';
+  document.body.classList.add('printing');
+  // Try native print again - Android WebView will show system printer sheet
+  setTimeout(function(){ try{window.print();}catch(e){} }, 300);
+}
 function downloadFile(name,content,type){try{var blob=new Blob([content],{type:type||'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);alert('تم الحفظ ✅\nالملف: '+name+'\nانقله لمجلد Almalaki في ملفات الهاتف');}catch(e){alert('تعذر الحفظ: '+e.message);}}
 function exportBackupV2(){downloadFile('Almalaki_backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Almalaki',version:3,date:new Date().toISOString(),txs:txs,accs:accs,lowLimit:lowLimit},null,2),'application/json');}
 function exportCSV(){let rows=[['التاريخ','البيان','الحساب','العملة','النوع','المدين','الدائن','ملاحظة']];txs.forEach(t=>rows.push([t.date,t.desc,t.acc,t.cur,t.type,t.type==='قبض'?t.amount:'',t.type==='صرف'?t.amount:'',t.note||'']));let csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');downloadFile('Almalaki_report_'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv');}
 function restoreBackup(e){let f=e.target.files[0];let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);txs=d.txs||[];accs=d.accs||accs;if(d.lowLimit)lowLimit=d.lowLimit;save();alert('تمت الاستعادة ✅ - عدد العمليات: '+txs.length);}catch(err){alert('ملف غير صالح');}};r.readAsText(f);}
 function changeTheme(v){let b=document.body;if(v==='emerald')b.style.background='#052e22';if(v==='purple')b.style.background='#2e1065';if(v==='black')b.style.background='#000';if(v==='navy')b.style.background='#0f172a';if(v==='goldwhite'){b.style.background='#fef9e7';b.style.color='#111';}else{b.style.color='#fff';}}
 function toggleLockSetting(){if(!lockOn){alert('الآن ارسم نمط جديد 4 نقاط على الأقل');lockOn=true;localStorage.setItem('almalaki_lock','1');openLock(true);}else{lockOn=false;localStorage.setItem('almalaki_lock','0');localStorage.removeItem('almalaki_pattern');pattern='';alert('تم إلغاء القفل');}render();}
-function openLock(isSetup){document.getElementById('lockScreen').style.display='flex';document.getElementById('lockMsg').textContent=isSetup?'ارسم نمط جديد (4 نقاط على الأقل)':'ارسم النمط لفتح التطبيق';}
+function openLock(isSetup){document.getElementById('lockScreen').style.display='flex'; setTimeout(function(){if(typeof drawPattern==='function') drawPattern();},100);document.getElementById('lockMsg').textContent=isSetup?'ارسم نمط جديد (4 نقاط على الأقل)':'ارسم النمط لفتح التطبيق';}
 function resetLock(){document.getElementById('lockScreen').style.display='none';curDraw=[];document.querySelectorAll('.dot').forEach(d=>d.classList.remove('on'));}
-let dotsEl=document.getElementById('dots');for(let i=0;i<9;i++){let d=document.createElement('div');d.className='dot';d.onclick=()=>{if(!curDraw.includes(i)){curDraw.push(i);d.classList.add('on');}if(curDraw.length>=4){let code=curDraw.join('-');if(!pattern){pattern=code;localStorage.setItem('almalaki_pattern',code);alert('تم حفظ النمط ✅');resetLock();}else if(code===pattern){resetLock();}else{alert('نمط خاطئ');curDraw=[];document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on'));}}};dotsEl.appendChild(d);}
+
+// === Connected Pattern Lock like Android ===
+var patCanvas=document.getElementById('patternCanvas');
+var pctx=patCanvas.getContext('2d');
+var dotPos=[]; for(var r=0;r<3;r++) for(var c=0;c<3;c++) dotPos.push({x:50+c*100,y:50+r*100});
+var drawing=false, curPath=[], curPos=null;
+function drawPattern(){
+  pctx.clearRect(0,0,300,300);
+  // lines
+  if(curPath.length>0){
+    pctx.strokeStyle='#d4af37'; pctx.lineWidth=4; pctx.lineCap='round'; pctx.beginPath();
+    pctx.moveTo(dotPos[curPath[0]].x, dotPos[curPath[0]].y);
+    for(var i=1;i<curPath.length;i++) pctx.lineTo(dotPos[curPath[i]].x, dotPos[curPath[i]].y);
+    if(curPos) pctx.lineTo(curPos.x, curPos.y);
+    pctx.stroke();
+  }
+  dotPos.forEach(function(d,i){
+    pctx.beginPath(); pctx.arc(d.x,d.y, curPath.includes(i)?18:14,0,Math.PI*2);
+    pctx.fillStyle=curPath.includes(i)?'#d4af37':'#fff'; pctx.fill();
+    pctx.strokeStyle='#d4af37'; pctx.lineWidth=2; pctx.stroke();
+  });
+}
+function patPos(e){
+  var rect=patCanvas.getBoundingClientRect();
+  var t=e.touches?e.touches[0]:e;
+  return {x:(t.clientX-rect.left)*300/rect.width, y:(t.clientY-rect.top)*300/rect.height};
+}
+function patNearest(p){
+  var best=-1,bd=45;
+  dotPos.forEach(function(d,i){var dist=Math.hypot(d.x-p.x,d.y-p.y); if(dist<bd){bd=dist;best=i;}});
+  return best;
+}
+function patStart(e){e.preventDefault(); drawing=true; curPath=[]; curPos=patPos(e); var n=patNearest(curPos); if(n>=0) curPath.push(n); drawPattern();}
+function patMove(e){if(!drawing)return; e.preventDefault(); curPos=patPos(e); var n=patNearest(curPos); if(n>=0 && !curPath.includes(n)) curPath.push(n); drawPattern();}
+function patEnd(e){
+  if(!drawing) return; drawing=false; curPos=null; drawPattern();
+  if(curPath.length>=4){
+    var code=curPath.join('-');
+    if(!pattern){ pattern=code; localStorage.setItem('almalaki_pattern',code); alert('تم حفظ النمط ✅'); resetLock(); }
+    else if(code===pattern){ resetLock(); }
+    else{ alert('نمط خاطئ - حاول مرة ثانية'); }
+  } else if(curPath.length>0){ alert('ارسم 4 نقاط على الأقل'); }
+  curPath=[]; setTimeout(drawPattern,300);
+}
+patCanvas.addEventListener('touchstart',patStart,{passive:false});
+patCanvas.addEventListener('touchmove',patMove,{passive:false});
+patCanvas.addEventListener('touchend',patEnd);
+patCanvas.addEventListener('mousedown',patStart);
+patCanvas.addEventListener('mousemove',patMove);
+patCanvas.addEventListener('mouseup',patEnd);
+drawPattern();
+// keep resetLock working with canvas
+var _origReset = resetLock;
+resetLock = function(){ _origReset(); curPath=[]; if(typeof drawPattern==='function') drawPattern(); };
+
 document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
 if(txs.length===0){txs=[{id:1,type:'قبض',amount:50000,cur:'YER',desc:'بيع بضاعة',acc:'الصندوق',date:new Date().toISOString().slice(0,10),note:''},{id:2,type:'صرف',amount:12000,cur:'YER',desc:'إيجار محل',acc:'الصندوق',date:new Date().toISOString().slice(0,10),note:''}];save();}
 render();if(lockOn&&pattern)openLock(false);
