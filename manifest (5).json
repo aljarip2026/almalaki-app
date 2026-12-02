@@ -1,0 +1,40 @@
+{
+  "name": "حساباتي",
+  "short_name": "حساباتي",
+  "description": "دفتر الإيرادات والمصروفات - كشف حساب تفصيلي",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "https://aljarip2026.github.io/almalaki-app/",
+  "start_url": "https://aljarip2026.github.io/almalaki-app/index.html",
+  "scope": "https://aljarip2026.github.io/almalaki-app/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#d4af37",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://aljarip2026.github.io/almalaki-app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://aljarip2026.github.io/almalaki-app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://aljarip2026.github.io/almalaki-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://aljarip2026.github.io/almalaki-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
